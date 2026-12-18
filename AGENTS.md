@@ -16,3 +16,30 @@
 - `chore: refresh dependencies and regenerate the lockfile`
 - `test: verify script execution order`
 - `refactor: simplify prompt initialization`
+
+## Testing
+
+- Use Node’s built-in test runner (`node:test`) and `node:assert/strict`.
+- Follow existing test patterns. Justify new testing dependencies or abstractions.
+- Add or update tests for new features and behavior changes. Include a regression test for each bug fix when practical.
+- Assert observable outcomes. Never weaken assertions or coverage thresholds to make a change pass.
+
+### Unit tests
+
+- Place tests in `test/unit/`. Use `loadCli()` from `test-support/unit-cli.cjs` to isolate the CLI and mock prompts and script execution.
+- Cover filtering, argument handling, selection and errors.
+- Keep tests deterministic. Avoid real project files, network calls and child processes.
+
+### Integration tests
+
+- Place tests in `test/integration/`. Create temporary projects with `createProject()` from `test-support/project.cjs`.
+- Launch the CLI with `runCli()` from `test-support/cli.cjs`. Supply controlled prompt responses and run real npm scripts.
+- Verify exit codes, stdout, stderr, execution order and failure behavior.
+- Keep fixtures and commands portable across Linux, macOS and Windows.
+
+### Verification
+
+- Run `npm run test:unit` or `npm run test:integration` for focused feedback during development.
+- Run `npm test` before completing implementation work. For application behavior changes, run `npm run test:coverage`, which also runs both suites.
+- When changing prompts, manually verify filtering, selection and submission in a real terminal. The automated tests bypass keyboard input.
+- Fix failures introduced by your changes before considering the work complete.
