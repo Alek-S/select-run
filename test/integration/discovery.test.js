@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { readFileSync, writeFileSync } = require('node:fs');
+const { existsSync, readFileSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { test } = require('node:test');
 const { runCli } = require('../../test-support/cli.cjs');
@@ -29,11 +29,12 @@ test('discovers only the scripts in each working directory', t => {
 });
 
 test('reports a rejected prompt without starting scripts', t => {
-  const cwd = createProject(t, { build: 'node -v' });
+  const cwd = createProject(t, { build: 'node record.cjs' });
   const { status, stdout, stderr } = runCli(cwd, { reject: true });
   assert.equal(status, 1);
   assert.match(stderr, /inquirer interview failed.*prompt unavailable/s);
   assert.doesNotMatch(stdout, /running selected scripts/);
+  assert.equal(existsSync(join(cwd, 'tasks.log')), false);
 });
 
 test.todo('handle a manifest without a scripts field');
