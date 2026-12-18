@@ -34,6 +34,8 @@ jobs:
       - run: npm ci
       - name: Run tests and enforce coverage
         if: runner.os == 'Linux'
+        env:
+          NODE_OPTIONS: --test-reporter=./test-support/ci-reporter.cjs
         run: npm run test:coverage
       - name: Run compatibility tests
         if: runner.os != 'Linux'
@@ -48,3 +50,29 @@ jobs:
             !coverage/tmp/**
           retention-days: 14
           if-no-files-found: error
+      - name: Generate badges and stage the HTML report
+        if: runner.os == 'Linux'
+        run: |
+          node test-support/badges.cjs
+          mkdir "$RUNNER_TEMP/coverage-site"
+          cp coverage/*.{html,css,js,png} coverage/{tests,coverage}.json "$RUNNER_TEMP/coverage-site/"
+      - name: Prepare Pages artifact
+        if: runner.os == 'Linux' && github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/coverage-site
+
+  publish:
+    name: Publish coverage and badges
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

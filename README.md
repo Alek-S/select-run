@@ -1,6 +1,9 @@
 # 💻🏃‍♂️ select-run
 
 [![npm version](https://badge.fury.io/js/select-run.svg)](https://badge.fury.io/js/select-run)
+[![CI](https://github.com/Alek-S/select-run/actions/workflows/ci.yml/badge.svg?branch=master&event=push)](https://github.com/Alek-S/select-run/actions/workflows/ci.yml)
+[![Passing tests](https://img.shields.io/endpoint?url=https%3A%2F%2Falek-s.github.io%2Fselect-run%2Ftests.json)](https://github.com/Alek-S/select-run/actions/workflows/ci.yml)
+[![Line coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Falek-s.github.io%2Fselect-run%2Fcoverage.json)](https://alek-s.github.io/select-run/)
 
 A CLI tool to interactively select one or many `package.json` npm scripts to run.
 
