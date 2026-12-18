@@ -3,14 +3,16 @@ const { describe, test } = require('node:test');
 const { loadCli } = require('../../test-support/unit-cli.cjs');
 
 describe('script selection', { timeout: 1000 }, () => {
-  test('empty selection exits successfully without running scripts', async () => {
-    const cli = loadCli();
-    cli.answer.resolve({ selectedScripts: [] });
+  for (const [label, selectedScripts] of [['empty', []], ['undefined', undefined]]) {
+    test(`${label} selection exits successfully without running scripts`, async () => {
+      const cli = loadCli();
+      cli.answer.resolve({ selectedScripts });
 
-    assert.equal(await cli.done, 0);
-    assert.equal(cli.runs.length, 0);
-    assert.match(cli.logs.at(-1), /nothing selected/);
-  });
+      assert.equal(await cli.done, 0);
+      assert.equal(cli.runs.length, 0);
+      assert.match(cli.logs.at(-1), /nothing selected/);
+    });
+  }
 
   for (const names of [['build'], ['lint', 'build']]) {
     test(`forwards ${names.join(' then ')} and both output streams`, async () => {

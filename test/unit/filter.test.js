@@ -18,6 +18,22 @@ test('fuzzy search returns original script names, including namespaced scripts',
   assert.deepEqual(await question.source({}, 'xyz'), []);
 });
 
+test('fuzzy search returns every matching script', async () => {
+  const { question } = loadCli();
+  const matches = await question.source({}, 'nt');
+  assert.deepEqual(matches.sort(), ['lint', 'test:unit']);
+});
+
+test('search ignores case and preserves the original name', async () => {
+  const { question } = loadCli();
+  assert.deepEqual(await question.source({}, 'BuILD'), ['build']);
+});
+
+test('without an argument no script is selected by default', () => {
+  const { question } = loadCli();
+  assert.equal(question.default.some(name => question.choices.includes(name)), false);
+});
+
 test('the first argument supplies the default and initial filter', async () => {
   const { question } = loadCli(['build', 'lint']);
   assert.deepEqual([...question.default], ['build']);
