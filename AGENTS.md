@@ -33,7 +33,7 @@
 ### Integration tests
 
 - Place tests in `test/integration/`. Create temporary projects with `createProject()` from `test-support/project.cjs`.
-- Launch the CLI with `runCli()` from `test-support/cli.cjs`. Supply controlled prompt responses and run real npm scripts.
+- Use `runCli()` from `test-support/cli.cjs` for scripted prompt responses and real npm execution. For keyboard behavior, follow `test/integration/picker.test.js` and drive the real prompt through stdin.
 - Verify exit codes, stdout, stderr, execution order and failure behavior.
 - Keep fixtures and commands portable across Linux, macOS and Windows.
 
@@ -41,5 +41,5 @@
 
 - Run `npm run test:unit` or `npm run test:integration` for focused feedback during development.
 - Run `npm test` before completing implementation work. For application behavior changes, run `npm run test:coverage`, which also runs both suites.
-- When changing prompts, manually verify filtering, selection and submission in a real terminal. The automated tests bypass keyboard input.
+- When changing prompts, manually verify filtering, selection and submission in a real terminal, including narrowing the list after moving the cursor.
 - Fix failures introduced by your changes before considering the work complete.

@@ -31,6 +31,6 @@ Run `nvm use` to select the Node.js version in [`.nvmrc`](.nvmrc), then run `npm
 
 - `npm test` runs unit tests first and integration tests if they pass.
 - `npm run test:unit` runs the isolated CLI tests.
-- `npm run test:integration` supplies prompt answers and runs real npm scripts in temporary projects.
+- `npm run test:integration` runs real npm scripts in temporary projects. Most tests supply prompt answers. The picker test sends keystrokes to the CLI to verify selection after filtering.
 - `npm run test:watch` reruns unit tests as you edit the CLI or tests.
 - `npm run test:coverage` checks combined coverage and writes the HTML report to `coverage/index.html`.
