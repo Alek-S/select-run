@@ -9,6 +9,7 @@
   "scripts": {
     "test": "npm run test:unit",
     "test:unit": "node --test \"test/unit/*.test.js\"",
+    "test:integration": "node --test \"test/integration/*.test.js\"",
     "test:watch": "node --watch-path=cli.js --watch-path=test/unit --watch-path=test-support test-support/watch.cjs",
     "test:coverage": "c8 npm run test:unit",
     "ping": "echo pong && exit 0"
