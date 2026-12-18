@@ -3,8 +3,8 @@
   "exclude": ["test/**", "test-support/**", "coverage/**"],
   "reporter": ["text", "html", "lcovonly", "json-summary"],
   "check-coverage": true,
-  "statements": 90,
-  "branches": 85,
+  "statements": 95,
+  "branches": 90,
   "functions": 100,
-  "lines": 90
+  "lines": 95
 }

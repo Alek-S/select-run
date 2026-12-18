@@ -37,5 +37,21 @@ test('reports a rejected prompt without starting scripts', t => {
   assert.equal(existsSync(join(cwd, 'tasks.log')), false);
 });
 
-test.todo('handle a manifest without a scripts field');
-test.todo('handle an empty scripts object');
+test('a missing scripts field fails before prompting', t => {
+  const cwd = createProject(t);
+  writeFileSync(join(cwd, 'package.json'), '{}');
+
+  const { status, stderr } = runCli(cwd, { selectedScripts: [] });
+  assert.equal(status, 1);
+  assert.ok(stderr.trim());
+  assert.equal(existsSync(join(cwd, 'choices.json')), false);
+});
+
+test('an empty scripts object offers no choices', t => {
+  const cwd = createProject(t, {});
+  const { status, stderr, stdout } = runCli(cwd, { selectedScripts: [] });
+  assert.equal(status, 0, stderr);
+  assert.deepEqual(JSON.parse(readFileSync(join(cwd, 'choices.json'), 'utf8')), []);
+  assert.match(stdout, /nothing selected/);
+  assert.equal(existsSync(join(cwd, 'tasks.log')), false);
+});
