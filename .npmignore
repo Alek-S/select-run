@@ -6,4 +6,5 @@ demo/
 test/
 test-support/
 coverage/
+.c8rc.json
 AUTOMATED_TESTING_PLAN.md

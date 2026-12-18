@@ -1,0 +1,10 @@
+{
+  "all": true,
+  "exclude": ["test/**", "test-support/**", "coverage/**"],
+  "reporter": ["text", "html", "lcovonly", "json-summary"],
+  "check-coverage": true,
+  "statements": 90,
+  "branches": 85,
+  "functions": 100,
+  "lines": 90
+}

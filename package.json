@@ -9,7 +9,7 @@
   "scripts": {
     "test": "npm run test:unit",
     "test:unit": "node --test \"test/unit/*.test.js\"",
-    "test:coverage": "c8 --include=cli.js --reporter=text --reporter=html --reporter=lcovonly --reporter=json-summary npm run test:unit",
+    "test:coverage": "c8 npm run test:unit",
     "ping": "echo pong && exit 0"
   },
   "keywords": [
