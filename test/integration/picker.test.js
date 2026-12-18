@@ -1,0 +1,36 @@
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const { once } = require('node:events');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const { test } = require('node:test');
+const { stripVTControlCharacters } = require('node:util');
+const { createProject } = require('../../test-support/project.cjs');
+
+test('filtering after moving down makes the sole match selectable', async t => {
+  const cwd = createProject(t, { ping: 'node record.cjs', pong: 'node record.cjs' });
+  // Exercise the real prompt instead of preloading the scripted answers.
+  const child = spawn(process.execPath, [require.resolve('../../cli.js')], {
+    cwd, timeout: 10000, killSignal: 'SIGKILL'
+  });
+
+  let stderr = '';
+  child.stderr.on('data', chunk => { stderr += chunk; });
+
+  // Wait for each render so Space cannot race the asynchronous search.
+  let output = '';
+  let filtering = false;
+  child.stdout.setEncoding('utf8').on('data', chunk => {
+    output += chunk;
+    if (!filtering && output.includes('pong')) {
+      filtering = true;
+      child.stdin.write('\x1b[Bpin'); // Down, then narrow the list to ping.
+    } else if (!child.stdin.writableEnded && /filter:\s*pin\r?\n.*ping/.test(stripVTControlCharacters(output))) {
+      child.stdin.end(' \r');
+    }
+  });
+
+  const [status] = await once(child, 'close');
+  assert.equal(status, 0, stderr || output);
+  assert.equal(readFileSync(join(cwd, 'tasks.log'), 'utf8'), 'start ping\nend ping\n');
+});
