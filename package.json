@@ -7,11 +7,11 @@
     "select-run": "./cli.js"
   },
   "scripts": {
-    "test": "npm run test:unit",
+    "test": "npm run test:unit && npm run test:integration",
     "test:unit": "node --test \"test/unit/*.test.js\"",
     "test:integration": "node --test \"test/integration/*.test.js\"",
     "test:watch": "node --watch-path=cli.js --watch-path=test/unit --watch-path=test-support test-support/watch.cjs",
-    "test:coverage": "c8 npm run test:unit",
+    "test:coverage": "c8 npm test",
     "ping": "echo pong && exit 0"
   },
   "keywords": [

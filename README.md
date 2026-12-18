@@ -18,3 +18,13 @@ Once installed globally, run `select-run` from same directory that `package.json
 Use arrow keys to navigate up and down the list and `<space>` to select a script. Likewise start typing anytime to filter list down in a real-time search. When all desired script have been selected, press `<return>` to submit selections and begin running the scripts.
 
 Inspired by [hawkins/interactive-scripts](https://github.com/hawkins/interactive-scripts)
+
+## Testing
+
+Use Node.js `v26.15.1` and run `npm ci` from the repository root.
+
+- `npm test` runs unit tests first and integration tests if they pass.
+- `npm run test:unit` runs the isolated CLI tests.
+- `npm run test:integration` supplies prompt answers and runs real npm scripts in temporary projects.
+- `npm run test:watch` reruns unit tests as you edit the CLI or tests.
+- `npm run test:coverage` checks combined coverage and writes the HTML report to `coverage/index.html`.
