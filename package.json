@@ -7,7 +7,8 @@
     "select-run": "./cli.js"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "npm run test:unit",
+    "test:unit": "node --test \"test/unit/*.test.js\"",
     "ping": "echo pong && exit 0"
   },
   "keywords": [

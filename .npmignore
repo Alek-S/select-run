@@ -3,3 +3,6 @@
 node_modules/
 demo/
 *.gif
+test/
+test-support/
+AUTOMATED_TESTING_PLAN.md
