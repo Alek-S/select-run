@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { writeFileSync } = require('node:fs');
+const { readFileSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { test } = require('node:test');
 const { runCli } = require('../../test-support/cli.cjs');
@@ -16,6 +16,25 @@ for (const state of ['missing', 'malformed']) {
     assert.doesNotMatch(stdout, /Select scripts/);
   });
 }
+
+test('discovers only the scripts in each working directory', t => {
+  for (const scripts of [{ build: 'node -v' }, { lint: 'node -v', 'test:unit': 'node -v' }]) {
+    const cwd = createProject(t, scripts);
+    const { status, stdout, stderr } = runCli(cwd, { selectedScripts: [] });
+    assert.equal(status, 0, stderr);
+    assert.ok(stdout.includes(join(cwd, 'package.json')), stdout);
+    const choices = JSON.parse(readFileSync(join(cwd, 'choices.json'), 'utf8'));
+    assert.deepEqual(choices, Object.keys(scripts));
+  }
+});
+
+test('reports a rejected prompt without starting scripts', t => {
+  const cwd = createProject(t, { build: 'node -v' });
+  const { status, stdout, stderr } = runCli(cwd, { reject: true });
+  assert.equal(status, 1);
+  assert.match(stderr, /inquirer interview failed.*prompt unavailable/s);
+  assert.doesNotMatch(stdout, /running selected scripts/);
+});
 
 test.todo('handle a manifest without a scripts field');
 test.todo('handle an empty scripts object');
