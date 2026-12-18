@@ -11,3 +11,4 @@ coverage/
 AGENTS.md
 .nvmrc
 .github/workflows/
+.github/dependabot.yml
