@@ -3,3 +3,4 @@
 .idea/
 .codex/
 node_modules/
+coverage/

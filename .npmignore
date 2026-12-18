@@ -5,4 +5,5 @@ demo/
 *.gif
 test/
 test-support/
+coverage/
 AUTOMATED_TESTING_PLAN.md
