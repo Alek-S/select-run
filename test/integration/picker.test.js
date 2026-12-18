@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
-const { readFileSync } = require('node:fs');
+const { existsSync, readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { test } = require('node:test');
 const { stripVTControlCharacters } = require('node:util');
@@ -32,5 +32,7 @@ test('filtering after moving down makes the sole match selectable', async t => {
 
   const [status] = await once(child, 'close');
   assert.equal(status, 0, stderr || output);
-  assert.equal(readFileSync(join(cwd, 'tasks.log'), 'utf8'), 'start ping\nend ping\n');
+  const log = join(cwd, 'tasks.log');
+  assert.ok(existsSync(log), 'Expected the filtered script "ping" to run after selection');
+  assert.equal(readFileSync(log, 'utf8'), 'start ping\nend ping\n');
 });
