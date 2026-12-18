@@ -10,5 +10,5 @@ coverage/
 .codex/
 AGENTS.md
 .nvmrc
-.github/workflows/
-.github/dependabot.yml
+.github/
+.idea/
