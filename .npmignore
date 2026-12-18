@@ -8,3 +8,5 @@ test-support/
 coverage/
 .c8rc.json
 AUTOMATED_TESTING_PLAN.md
+.nvmrc
+.github/workflows/
