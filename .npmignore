@@ -8,5 +8,7 @@ test-support/
 coverage/
 .c8rc.json
 .codex/
+AGENTS.md
 .nvmrc
-.github/workflows/
+.github/
+.idea/
