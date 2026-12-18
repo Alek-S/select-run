@@ -9,7 +9,7 @@
 const chalk = require('chalk');
 const fuzzy = require('fuzzy')
 const path = require('path');
-const inquirer = require('inquirer');
+const checkboxPlus = require('inquirer-checkbox-plus-plus').default;
 const npmRunAll = require("npm-run-all");
 let args;
 
@@ -31,48 +31,29 @@ catch(error) {
 
 console.log(chalk.gray(`path: ${packageJsonPath}\n`) );
 
-/* add checkbox-plus to inquirer prompt type */
-inquirer.registerPrompt('checkbox-plus', require('inquirer-checkbox-plus-prompt'));
 userInterview();
 
-
-
-/**
- * @function userInterview
- * start the user interview with checkbox multi-select
- */
-function userInterview () {
-	const interviewMessage =
-		`Select scripts -- (Press ${chalk.cyan('<space>')} to select,` +
-		` ${chalk.cyan('<return>')} to complete)` +
-		`\n${chalk.yellow('filter')}: `;
-
-	inquirer
-		.prompt({
-			type:"checkbox-plus",
-			name: 'selectedScripts',
-			message:interviewMessage,
+async function userInterview() {
+	if (!packageJson?.scripts || typeof packageJson.scripts !== 'object' || Array.isArray(packageJson.scripts)) {
+		return errorMsg('package.json must contain a scripts object');
+	}
+	const scripts = Object.keys(packageJson.scripts);
+	let selectedScripts;
+	try {
+		selectedScripts = await checkboxPlus({
+			message: 'Select scripts',
 			pageSize: 15,
-			highlight: true,
 			searchable: true,
-			default: [args],
-			source: (_answersSoFar, input) => {
-				input = input || (args ? args : '');
-				return new Promise((resolve) => {
-				const fuzzyResult = fuzzy.filter(input, Object.keys(packageJson.scripts));
-				const data = fuzzyResult.map(element => element.original);
-				resolve(data);
-				});
-			},
-			choices: Object.keys(packageJson.scripts)
-		})
-		.then(selected => {
-			runSelected(selected)
-		})
-		.catch(err => errorMsg(`inquirer interview failed, \n${err}`));
+			default: args ? [args] : [],
+			source: async (_, input) => fuzzy.filter(input || args || '', scripts)
+				.map(match => match.original)
+		});
+	} catch (err) {
+		if (err?.name === 'ExitPromptError') return process.exit(0);
+		return errorMsg(`inquirer interview failed, \n${err}`);
+	}
+	runSelected({ selectedScripts });
 }
-
-
 
 /**
  * @function runSelected
