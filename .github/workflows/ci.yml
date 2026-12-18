@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Run tests and enforce coverage
+        if: runner.os == 'Linux'
+        env:
+          NODE_OPTIONS: --test-reporter=./test-support/ci-reporter.cjs
+        run: npm run test:coverage
+      - name: Run compatibility tests
+        if: runner.os != 'Linux'
+        run: npm test
+      - name: Save coverage report
+        if: "!cancelled() && runner.os == 'Linux'"
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: |
+            coverage/
+            !coverage/tmp/**
+          retention-days: 14
+          if-no-files-found: error
+      - name: Generate badges and stage the HTML report
+        if: runner.os == 'Linux'
+        run: |
+          node test-support/badges.cjs
+          mkdir "$RUNNER_TEMP/coverage-site"
+          cp coverage/*.{html,css,js,png} coverage/{tests,coverage}.json "$RUNNER_TEMP/coverage-site/"
+      - name: Prepare Pages artifact
+        if: runner.os == 'Linux' && github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/coverage-site
+
+  publish:
+    name: Publish coverage and badges
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

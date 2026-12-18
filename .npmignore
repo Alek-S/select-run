@@ -3,3 +3,10 @@
 node_modules/
 demo/
 *.gif
+test/
+test-support/
+coverage/
+.c8rc.json
+.codex/
+.nvmrc
+.github/workflows/
