@@ -20,9 +20,10 @@
 ## Release notes
 
 - Use the version tag alone as the GitHub release title (e.g. `v1.1.4`). Follow the [published releases](https://github.com/Alek-S/select-run/releases).
-- Write one short Markdown bullet per change. For a group of fixes, put `**Fixes**` on its own line above the list. A short list can stand alone.
+- Group changes under bold Markdown headings in this order: **Features**, **Fixes**, **Chores**, **Docs**, **Tests**.
+- Include only changes with an associated pull request. Omit any heading with no qualifying PRs, and keep the heading even for a single entry.
+- Put each heading on its own line. Write one short bullet per change and end it with the PR number in brackets (e.g. `[#13]`).
 - Wrap code identifiers and version numbers in backticks. For dependency updates, name the package and include both the old and new versions.
-- End each bullet with the related pull request or issue number in brackets (e.g. `[#13]`) when available.
 
 ### Example
 
