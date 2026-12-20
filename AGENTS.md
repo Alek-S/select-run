@@ -17,6 +17,18 @@
 - `test: verify script execution order`
 - `refactor: simplify prompt initialization`
 
+## Release notes
+
+- Use the version tag alone as the GitHub release title (e.g. `v1.1.4`). Follow the [published releases](https://github.com/Alek-S/select-run/releases).
+- Write one short Markdown bullet per change. For a group of fixes, put `**Fixes**` on its own line above the list. A short list can stand alone.
+- Wrap code identifiers and version numbers in backticks. For dependency updates, name the package and include both the old and new versions.
+- End each bullet with the related pull request or issue number in brackets (e.g. `[#13]`) when available.
+
+### Example
+
+**Fixes**
+* Bump ansi-regex from `3.0.0` to `3.0.1` [#13]
+
 ## Testing
 
 - Use Node’s built-in test runner (`node:test`) and `node:assert/strict`.
