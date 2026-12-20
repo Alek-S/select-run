@@ -1,9 +1,17 @@
 const { readFileSync, writeFileSync } = require('node:fs');
 const { total } = require('../coverage/coverage-summary.json');
 
-const counts = readFileSync('coverage/tmp/passed.txt', 'utf8').trim().split('\n').map(Number);
-if (counts.length !== 2 || !counts.every(count => Number.isInteger(count) && count > 0)) {
-  throw new Error('Expected passing test counts from both unit and integration suites');
+const counts = readFileSync('coverage/tmp/passed.txt', 'utf8')
+  .trim()
+  .split('\n')
+  .map(Number);
+if (
+  counts.length !== 2 ||
+  !counts.every((count) => Number.isInteger(count) && count > 0)
+) {
+  throw new Error(
+    'Expected passing test counts from both unit and integration suites',
+  );
 }
 
 function writeBadge(label, message) {

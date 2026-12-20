@@ -12,7 +12,12 @@
     "test:integration": "node --test \"test/integration/*.test.js\"",
     "test:watch": "node --watch-path=cli.js --watch-path=test/unit --watch-path=test-support test-support/watch.cjs",
     "test:coverage": "c8 npm test",
-    "ping": "echo pong && exit 0"
+    "ping": "echo pong && exit 0",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
+    "check": "npm run format:check && npm run lint && npm test"
   },
   "keywords": [
     "npm",

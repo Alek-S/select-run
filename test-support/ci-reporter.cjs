@@ -6,7 +6,10 @@ async function* countPassed(source) {
   for await (const event of source) {
     // Node also emits per-file summaries. Count only the final suite total.
     if (event.type === 'test:summary' && !event.data.file) {
-      appendFileSync('coverage/tmp/passed.txt', `${event.data.counts.passed}\n`);
+      appendFileSync(
+        'coverage/tmp/passed.txt',
+        `${event.data.counts.passed}\n`,
+      );
     }
     yield event;
   }

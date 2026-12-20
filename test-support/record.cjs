@@ -7,4 +7,7 @@ console.error(`stderr:${task}`);
 process.exitCode = Number(process.argv[2] || 0);
 
 // Keep the first task open long enough for accidental parallel execution to show up.
-setTimeout(() => appendFileSync('tasks.log', `end ${task}\n`), Number(process.argv[3] || 0));
+setTimeout(
+  () => appendFileSync('tasks.log', `end ${task}\n`),
+  Number(process.argv[3] || 0),
+);
