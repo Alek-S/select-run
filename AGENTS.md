@@ -59,6 +59,7 @@
 ### Verification
 
 - Run `npm run test:unit` or `npm run test:integration` for focused feedback during development.
-- Run `npm test` before completing implementation work. For application behavior changes, run `npm run test:coverage`, which also runs both suites.
+- Run `npm run check` before completing implementation work. It checks formatting, runs ESLint and then runs both test suites.
+- For application behavior changes, also run `npm run test:coverage`.
 - When changing prompts, manually verify filtering, selection and submission in a real terminal, including narrowing the list after moving the cursor.
 - Fix failures introduced by your changes before considering the work complete.
