@@ -1,6 +1,6 @@
 {
   "all": true,
-  "exclude": ["test/**", "test-support/**", "coverage/**"],
+  "exclude": ["test/**", "test-support/**", "coverage/**", "eslint.config.cjs"],
   "reporter": ["text", "html", "lcovonly", "json-summary"],
   "check-coverage": true,
   "statements": 95,
