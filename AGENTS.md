@@ -30,6 +30,12 @@
 **Fixes**
 * Bump ansi-regex from `3.0.0` to `3.0.1` [#13]
 
+## Linting and formatting
+
+- During development, run `npm run lint` to check JavaScript with ESLint and `npm run format:check` to check formatting with Prettier.
+- Prettier covers JavaScript, JSON and YAML. Keep Markdown and `package-lock.json` excluded.
+- Use `npm run lint:fix` and `npm run format` for automatic fixes. Review the diff and resolve remaining errors manually. Never disable rules just to make checks pass.
+
 ## Testing
 
 - Use Node’s built-in test runner (`node:test`) and `node:assert/strict`.
