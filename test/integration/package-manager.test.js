@@ -37,11 +37,15 @@ for (const { name, manifest, options } of managers) {
       { ...scripts, pick: 'node pick.cjs' },
       name === 'npm' ? { packageManager: 'pnpm@11.25.0' } : {},
     );
+    // A bare manager command inside the script would resolve this local binary.
+    const bin = join(cwd, 'node_modules', '.bin');
+    mkdirSync(bin, { recursive: true });
+    writeCommand(bin, name, 'exit 42');
     const result = runCli(cwd, answer, { manager: name });
     assert.equal(result.status, 0, result.stderr);
     const launch = JSON.parse(readFileSync(join(cwd, 'launch.json'), 'utf8'));
     assert.ok(launch.npm_execpath);
-    assertRunners(cwd, name, ['build']);
+    assertRunners(cwd, name, ['build'], launch.npm_execpath);
   });
 
   test(`${name} resolves a local binary`, options, (t) => {

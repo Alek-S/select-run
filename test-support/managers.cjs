@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
-const { readFileSync } = require('node:fs');
+const { readFileSync, realpathSync } = require('node:fs');
 const { basename, join } = require('node:path');
 const { after } = require('node:test');
 const { cliEnv } = require('./cli.cjs');
@@ -41,7 +41,7 @@ const managers = [
   },
 ];
 
-function assertRunners(cwd, manager, tasks) {
+function assertRunners(cwd, manager, tasks, launcher) {
   const records = readFileSync(join(cwd, 'runners.log'), 'utf8')
     .trim()
     .split('\n')
@@ -51,6 +51,12 @@ function assertRunners(cwd, manager, tasks) {
     tasks,
   );
   for (const { executable } of records) {
+    if (launcher) {
+      assert.equal(
+        realpathSync.native(executable),
+        realpathSync.native(launcher),
+      );
+    }
     const command = basename(executable)
       .toLowerCase()
       .replace(/(?:-cli)?\.(?:[cm]?js|cmd|exe)$/, '');
