@@ -24,10 +24,14 @@ function runCli(cwd, prompt, { manager, exec = false, env = cliEnv() } = {}) {
     );
     args = exec ? ['exec', 'node', 'pick.cjs'] : ['run', 'pick'];
   }
-  const result = spawnSync(manager || process.execPath, args, {
+  let command = manager || process.execPath;
+  if (manager && process.platform === 'win32') {
+    args = ['/d', '/c', [manager, ...args].join(' ')];
+    command = 'cmd.exe';
+  }
+  const result = spawnSync(command, args, {
     cwd,
     env: { ...env, SELECT_RUN_PROMPT: JSON.stringify(prompt) },
-    shell: Boolean(manager) && process.platform === 'win32',
     encoding: 'utf8',
     timeout: 10000,
     killSignal: 'SIGKILL',
