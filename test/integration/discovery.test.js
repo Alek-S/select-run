@@ -6,7 +6,7 @@ const { runCli } = require('../../test-support/cli.cjs');
 const { createProject } = require('../../test-support/project.cjs');
 
 for (const state of ['missing', 'malformed']) {
-  test(`reports a ${state} package.json before prompting`, t => {
+  test(`reports a ${state} package.json before prompting`, (t) => {
     const cwd = createProject(t);
     if (state === 'malformed') writeFileSync(join(cwd, 'package.json'), '{');
 
@@ -17,8 +17,11 @@ for (const state of ['missing', 'malformed']) {
   });
 }
 
-test('discovers only the scripts in each working directory', t => {
-  for (const scripts of [{ build: 'node -v' }, { lint: 'node -v', 'test:unit': 'node -v' }]) {
+test('discovers only the scripts in each working directory', (t) => {
+  for (const scripts of [
+    { build: 'node -v' },
+    { lint: 'node -v', 'test:unit': 'node -v' },
+  ]) {
     const cwd = createProject(t, scripts);
     const { status, stdout, stderr } = runCli(cwd, { selectedScripts: [] });
     assert.equal(status, 0, stderr);
@@ -28,7 +31,7 @@ test('discovers only the scripts in each working directory', t => {
   }
 });
 
-test('reports a rejected prompt without starting scripts', t => {
+test('reports a rejected prompt without starting scripts', (t) => {
   const cwd = createProject(t, { build: 'node record.cjs' });
   const { status, stdout, stderr } = runCli(cwd, { reject: true });
   assert.equal(status, 1);
@@ -37,7 +40,7 @@ test('reports a rejected prompt without starting scripts', t => {
   assert.equal(existsSync(join(cwd, 'tasks.log')), false);
 });
 
-test('a missing scripts field fails before prompting', t => {
+test('a missing scripts field fails before prompting', (t) => {
   const cwd = createProject(t);
   writeFileSync(join(cwd, 'package.json'), '{}');
 
@@ -47,11 +50,14 @@ test('a missing scripts field fails before prompting', t => {
   assert.equal(existsSync(join(cwd, 'choices.json')), false);
 });
 
-test('an empty scripts object offers no choices', t => {
+test('an empty scripts object offers no choices', (t) => {
   const cwd = createProject(t, {});
   const { status, stderr, stdout } = runCli(cwd, { selectedScripts: [] });
   assert.equal(status, 0, stderr);
-  assert.deepEqual(JSON.parse(readFileSync(join(cwd, 'choices.json'), 'utf8')), []);
+  assert.deepEqual(
+    JSON.parse(readFileSync(join(cwd, 'choices.json'), 'utf8')),
+    [],
+  );
   assert.match(stdout, /nothing selected/);
   assert.equal(existsSync(join(cwd, 'tasks.log')), false);
 });

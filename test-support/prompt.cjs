@@ -9,5 +9,5 @@ inquirer.prompt = new Proxy(inquirer.prompt, {
     writeFileSync('choices.json', JSON.stringify(question.choices));
     if (reject) throw new Error('prompt unavailable');
     return { selectedScripts };
-  }
+  },
 });

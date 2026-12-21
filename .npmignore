@@ -12,3 +12,6 @@ AGENTS.md
 .nvmrc
 .github/
 .idea/
+eslint.config.cjs
+.prettierrc.json
+.prettierignore

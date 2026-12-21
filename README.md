@@ -29,6 +29,15 @@ Inspired by [hawkins/interactive-scripts](https://github.com/hawkins/interactive
 
 Run `nvm use` to select the Node.js version in [`.nvmrc`](.nvmrc), then run `npm ci` from the repository root.
 
+Before opening a pull request, run `npm run check`. It checks formatting, runs ESLint and then runs both test suites, stopping at the first failure.
+
+- `npm run format:check` checks JavaScript, JSON and YAML with Prettier. It skips Markdown and `package-lock.json`.
+- `npm run format` formats the same JavaScript, JSON and YAML files in place.
+- `npm run lint` checks JavaScript with ESLint.
+- `npm run lint:fix` writes automatic fixes. Review the diff and resolve any remaining errors manually.
+
+### Test commands
+
 - `npm test` runs unit tests first and integration tests if they pass.
 - `npm run test:unit` runs the isolated CLI tests.
 - `npm run test:integration` runs real npm scripts in temporary projects. Most tests supply prompt answers. The picker test sends keystrokes to the CLI to verify selection after filtering.

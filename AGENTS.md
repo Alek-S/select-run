@@ -17,6 +17,25 @@
 - `test: verify script execution order`
 - `refactor: simplify prompt initialization`
 
+## Release notes
+
+- Use the version tag alone as the GitHub release title (e.g. `v1.1.4`). Follow the [published releases](https://github.com/Alek-S/select-run/releases).
+- Group changes under bold Markdown headings in this order: **Features**, **Fixes**, **Chores**, **Docs**, **Tests**.
+- Include only changes with an associated pull request. Omit any heading with no qualifying PRs, and keep the heading even for a single entry.
+- Put each heading on its own line. Write one short bullet per change and end it with the PR number in brackets (e.g. `[#13]`).
+- Wrap code identifiers and version numbers in backticks. For dependency updates, name the package and include both the old and new versions.
+
+### Example
+
+**Fixes**
+* Bump ansi-regex from `3.0.0` to `3.0.1` [#13]
+
+## Linting and formatting
+
+- During development, run `npm run lint` to check JavaScript with ESLint and `npm run format:check` to check formatting with Prettier.
+- Prettier covers JavaScript, JSON and YAML. Keep Markdown and `package-lock.json` excluded.
+- Use `npm run lint:fix` and `npm run format` for automatic fixes. Review the diff and resolve remaining errors manually. Never disable rules just to make checks pass.
+
 ## Testing
 
 - Use Node’s built-in test runner (`node:test`) and `node:assert/strict`.
@@ -40,6 +59,7 @@
 ### Verification
 
 - Run `npm run test:unit` or `npm run test:integration` for focused feedback during development.
-- Run `npm test` before completing implementation work. For application behavior changes, run `npm run test:coverage`, which also runs both suites.
+- Run `npm run check` before completing implementation work. It checks formatting, runs ESLint and then runs both test suites.
+- For application behavior changes, also run `npm run test:coverage`.
 - When changing prompts, manually verify filtering, selection and submission in a real terminal, including narrowing the list after moving the cursor.
 - Fix failures introduced by your changes before considering the work complete.

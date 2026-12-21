@@ -31,7 +31,10 @@ test('search ignores case and preserves the original name', async () => {
 
 test('without an argument no script is selected by default', () => {
   const { question } = loadCli();
-  assert.equal(question.default.some(name => question.choices.includes(name)), false);
+  assert.equal(
+    question.default.some((name) => question.choices.includes(name)),
+    false,
+  );
 });
 
 test('the first argument supplies the default and initial filter', async () => {
