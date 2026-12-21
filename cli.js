@@ -6,6 +6,7 @@
  */
 'use strict';
 
+const { existsSync } = require('node:fs');
 const chalk = require('chalk');
 const fuzzy = require('fuzzy');
 const path = require('path');
@@ -69,29 +70,73 @@ function userInterview() {
       },
       choices: Object.keys(packageJson.scripts),
     })
-    .then((selected) => {
-      runSelected(selected);
-    })
+    .then(runSelected)
     .catch((err) => errorMsg(`inquirer interview failed, \n${err}`));
 }
 
-/**
- * @function runSelected
- * run the npm scripts that were selected
- * @param {string[]} selectedScripts - keys of package.json scripts
- */
-function runSelected({ selectedScripts }) {
-  if (selectedScripts && selectedScripts.length > 0) {
+function detectPackageManager() {
+  const { npm_execpath, npm_command, npm_config_user_agent } = process.env;
+  if (npm_execpath) return npm_execpath;
+
+  // Some pnpm exec versions set the user agent without an executable.
+  if (npm_command === 'exec') {
+    const agent = /^(pnpm|npm)\/\S+/.exec(npm_config_user_agent);
+    if (agent) return agent[1];
+  }
+
+  const { packageManager, devEngines } = packageJson;
+  if (typeof packageManager === 'string') {
+    const pin = /^([\w-]+)@\S+$/.exec(packageManager);
+    if (pin) return pin[1] === 'pnpm' ? 'pnpm' : 'npm';
+  }
+
+  const policy = devEngines?.packageManager;
+  const engine =
+    Array.isArray(policy) && policy.length === 1 ? policy[0] : policy;
+  if (
+    (engine?.name === 'pnpm' || engine?.name === 'npm') &&
+    (engine.onFail === undefined || engine.onFail === 'error') &&
+    (engine.version === undefined ||
+      (typeof engine.version === 'string' && engine.version.trim()))
+  ) {
+    return engine.name;
+  }
+
+  const hasFile = (name) => existsSync(path.join(process.cwd(), name));
+  if (!hasFile('pnpm-lock.yaml')) return 'npm';
+
+  const npmLock = ['package-lock.json', 'npm-shrinkwrap.json'].find(hasFile);
+  if (npmLock) {
+    throw new Error(
+      `Found both ${npmLock} and pnpm-lock.yaml. Set packageManager in package.json or launch through npm or pnpm.`,
+    );
+  }
+  return 'pnpm';
+}
+
+async function runSelected({ selectedScripts }) {
+  if (!selectedScripts?.length) {
+    console.log(chalk.gray('nothing selected'));
+    return process.exit(0);
+  }
+
+  let npmPath;
+  try {
+    npmPath = detectPackageManager();
     console.log(`\n[ ${chalk.green('running selected scripts')} ]`);
-    npmRunAll(selectedScripts, {
+    await npmRunAll(selectedScripts, {
+      npmPath,
       stdout: process.stdout,
       stderr: process.stderr,
-    }).catch((err) => {
-      errorMsg(`run-all failed, \n${err}`);
     });
-  } else {
-    console.log(chalk.gray('nothing selected'));
-    process.exit(0);
+  } catch (err) {
+    if (!npmPath) return errorMsg(err.message);
+    if (err.code === 'ENOENT' && err.path === npmPath) {
+      return errorMsg(
+        `Cannot find ${npmPath}. Check that it is installed and on PATH.`,
+      );
+    }
+    errorMsg(`run-all failed, \n${err}`);
   }
 }
 
