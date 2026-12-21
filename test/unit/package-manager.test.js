@@ -76,6 +76,8 @@ for (const packageManager of [null, 42, 'pnpm@', 'pnpm', 'pnpm@1 && other']) {
 const required = { name: 'pnpm' };
 for (const [packageManager, expected] of [
   [required, 'pnpm'],
+  [{ ...required, version: '>=11' }, 'pnpm'],
+  [{ ...required, version: '  ' }, 'npm'],
   [[{ ...required, onFail: 'error' }], 'pnpm'],
   [{ ...required, onFail: 'warn' }, 'npm'],
   [{ ...required, onFail: 'ignore' }, 'npm'],
@@ -86,6 +88,20 @@ for (const [packageManager, expected] of [
   checkManager(
     `devEngines ${JSON.stringify(packageManager)}`,
     { manifest: { devEngines: { packageManager } } },
+    expected,
+  );
+}
+
+for (const [onFail, expected] of [
+  ['error', 'npm'],
+  ['warn', 'pnpm'],
+]) {
+  checkManager(
+    `npm policy with onFail=${onFail} and a pnpm lock`,
+    {
+      manifest: { devEngines: { packageManager: { name: 'npm', onFail } } },
+      files: [pnpmLock],
+    },
     expected,
   );
 }
