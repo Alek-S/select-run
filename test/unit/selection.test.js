@@ -13,6 +13,7 @@ describe('script selection', { timeout: 1000 }, () => {
 
       assert.equal(await cli.done, 0);
       assert.equal(cli.runs.length, 0);
+      assert.deepEqual(cli.lookups, []);
       assert.match(cli.logs.at(-1), /nothing selected/);
     });
   }
@@ -37,6 +38,7 @@ describe('script selection', { timeout: 1000 }, () => {
 
     assert.equal(await cli.done, 1);
     assert.equal(cli.runs.length, 0);
+    assert.deepEqual(cli.lookups, []);
     assert.match(
       cli.errors[0],
       /inquirer interview failed.*prompt unavailable/s,

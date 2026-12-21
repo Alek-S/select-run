@@ -1,14 +1,37 @@
 const { spawnSync } = require('node:child_process');
+const { writeFileSync } = require('node:fs');
+const { join } = require('node:path');
 
 const cli = require.resolve('../cli.js');
+const preload = require.resolve('./prompt.cjs');
 
-function runCli(cwd, prompt) {
-  const args = prompt
-    ? ['--require', require.resolve('./prompt.cjs'), cli]
-    : [cli];
-  const result = spawnSync(process.execPath, args, {
+function cliEnv() {
+  const env = { ...process.env };
+  for (const key of Object.keys(env)) {
+    if (/^npm_(execpath|command|config_user_agent)$/i.test(key))
+      delete env[key];
+  }
+  return env;
+}
+
+function runCli(cwd, prompt, { manager, exec = false, env = cliEnv() } = {}) {
+  let args = prompt ? ['--require', preload, cli] : [cli];
+  if (manager) {
+    // Keep absolute paths out of the fixture's shell command.
+    writeFileSync(
+      join(cwd, 'pick.cjs'),
+      `require(${JSON.stringify(preload)}); require(${JSON.stringify(cli)});`,
+    );
+    args = exec ? ['exec', 'node', 'pick.cjs'] : ['run', 'pick'];
+  }
+  let command = manager || process.execPath;
+  if (manager && process.platform === 'win32') {
+    args = ['/d', '/c', [manager, ...args].join(' ')];
+    command = 'cmd.exe';
+  }
+  const result = spawnSync(command, args, {
     cwd,
-    env: { ...process.env, SELECT_RUN_PROMPT: JSON.stringify(prompt) },
+    env: { ...env, SELECT_RUN_PROMPT: JSON.stringify(prompt) },
     encoding: 'utf8',
     timeout: 10000,
     killSignal: 'SIGKILL',
@@ -19,4 +42,4 @@ function runCli(cwd, prompt) {
   return result;
 }
 
-module.exports = { runCli };
+module.exports = { cliEnv, runCli };

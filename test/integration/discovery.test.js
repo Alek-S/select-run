@@ -3,7 +3,11 @@ const { existsSync, readFileSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { test } = require('node:test');
 const { runCli } = require('../../test-support/cli.cjs');
-const { createProject } = require('../../test-support/project.cjs');
+const {
+  createProject,
+  createWorkspace,
+  writeProject,
+} = require('../../test-support/project.cjs');
 
 for (const state of ['missing', 'malformed']) {
   test(`reports a ${state} package.json before prompting`, (t) => {
@@ -60,4 +64,15 @@ test('an empty scripts object offers no choices', (t) => {
   );
   assert.match(stdout, /nothing selected/);
   assert.equal(existsSync(join(cwd, 'tasks.log')), false);
+});
+
+test('workspace members only offer local scripts', (t) => {
+  const cwd = join(createWorkspace(t), 'packages', 'member');
+  writeProject(cwd, { local: 'node record.cjs' });
+  const { status, stderr } = runCli(cwd, { selectedScripts: [] });
+  assert.equal(status, 0, stderr);
+  assert.deepEqual(
+    JSON.parse(readFileSync(join(cwd, 'choices.json'), 'utf8')),
+    ['local'],
+  );
 });

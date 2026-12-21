@@ -6,7 +6,10 @@ const filename = require.resolve('../cli.js');
 const source = readFileSync(filename, 'utf8');
 
 // The CLI starts on load. Give each test its own process and in-memory project.
-function loadCli(args = [], { runnerError } = {}) {
+function loadCli(
+  args = [],
+  { runnerError, env = {}, manifest = {}, files = [] } = {},
+) {
   const cwd = path.resolve('sample project');
   const scripts = {
     build: 'build command',
@@ -17,6 +20,7 @@ function loadCli(args = [], { runnerError } = {}) {
   // cli.js doesn't return its promise. Wait for a successful run or an exit.
   const done = Promise.withResolvers();
   const runs = [];
+  const lookups = [];
   const logs = [];
   const errors = [];
   const stdout = {};
@@ -24,7 +28,14 @@ function loadCli(args = [], { runnerError } = {}) {
   let question;
 
   const modules = {
-    [path.join(cwd, 'package.json')]: { scripts },
+    [path.join(cwd, 'package.json')]: { scripts, ...manifest },
+    'node:fs': {
+      statSync(file) {
+        lookups.push(file);
+        if (files.includes(path.relative(cwd, file)))
+          return { isFile: () => true };
+      },
+    },
     chalk: require('chalk'),
     fuzzy: require('fuzzy'),
     path,
@@ -48,6 +59,7 @@ function loadCli(args = [], { runnerError } = {}) {
     {
       require: (name) => modules[name],
       process: {
+        env,
         argv: ['node', filename, ...args],
         cwd: () => cwd,
         stdout,
@@ -67,6 +79,7 @@ function loadCli(args = [], { runnerError } = {}) {
     answer,
     done: done.promise,
     runs,
+    lookups,
     logs,
     errors,
     stdout,
