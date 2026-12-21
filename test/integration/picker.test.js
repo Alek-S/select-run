@@ -5,6 +5,7 @@ const { existsSync, readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { test } = require('node:test');
 const { stripVTControlCharacters } = require('node:util');
+const { cliEnv } = require('../../test-support/cli.cjs');
 const { createProject } = require('../../test-support/project.cjs');
 
 test('filtering after moving down makes the sole match selectable', async (t) => {
@@ -15,6 +16,7 @@ test('filtering after moving down makes the sole match selectable', async (t) =>
   // Exercise the real prompt instead of preloading the scripted answers.
   const child = spawn(process.execPath, [require.resolve('../../cli.js')], {
     cwd,
+    env: cliEnv(),
     timeout: 10000,
     killSignal: 'SIGKILL',
   });
