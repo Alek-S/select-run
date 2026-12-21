@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const { existsSync } = require('node:fs');
+const { statSync } = require('node:fs');
 const chalk = require('chalk');
 const fuzzy = require('fuzzy');
 const path = require('path');
@@ -106,7 +106,10 @@ function detectPackageManager() {
     return engine.name;
   }
 
-  const hasFile = (name) => existsSync(path.join(process.cwd(), name));
+  const hasFile = (name) =>
+    statSync(path.join(process.cwd(), name), {
+      throwIfNoEntry: false,
+    })?.isFile();
   if (!hasFile('pnpm-lock.yaml')) return 'npm';
 
   const npmLock = ['package-lock.json', 'npm-shrinkwrap.json'].find(hasFile);

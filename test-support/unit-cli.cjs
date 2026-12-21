@@ -30,9 +30,10 @@ function loadCli(
   const modules = {
     [path.join(cwd, 'package.json')]: { scripts, ...manifest },
     'node:fs': {
-      existsSync(file) {
+      statSync(file) {
         lookups.push(file);
-        return files.includes(path.relative(cwd, file));
+        if (files.includes(path.relative(cwd, file)))
+          return { isFile: () => true };
       },
     },
     chalk: require('chalk'),

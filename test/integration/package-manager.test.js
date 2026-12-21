@@ -78,6 +78,28 @@ test('direct invocation honors a local pnpm lockfile', pnpmOptions, (t) => {
   assertRunners(cwd, 'pnpm', ['build']);
 });
 
+test('a directory named pnpm-lock.yaml does not select pnpm', (t) => {
+  const cwd = createProject(t, scripts);
+  mkdirSync(join(cwd, 'pnpm-lock.yaml'));
+  const result = runCli(cwd, answer);
+  assert.equal(result.status, 0, result.stderr);
+  assertRunners(cwd, 'npm', ['build']);
+});
+
+test(
+  'npm lockfile directories do not conflict with a pnpm lock',
+  pnpmOptions,
+  (t) => {
+    const cwd = createProject(t, scripts);
+    mkdirSync(join(cwd, 'package-lock.json'));
+    mkdirSync(join(cwd, 'npm-shrinkwrap.json'));
+    writeFileSync(join(cwd, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n");
+    const result = runCli(cwd, answer);
+    assert.equal(result.status, 0, result.stderr);
+    assertRunners(cwd, 'pnpm', ['build']);
+  },
+);
+
 test('conflicting lockfiles stop execution before a task starts', (t) => {
   const cwd = createProject(t, scripts);
   for (const file of ['pnpm-lock.yaml', 'package-lock.json']) {
