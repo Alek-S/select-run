@@ -15,9 +15,12 @@ If you have multiple linters, formatters or tests scripts that you want to run t
 
 ## Installation
 
-`npm i -g select-run`
+Install globally with either package manager.
 
-Install pnpm separately if your projects use it. The global installation method does not determine which manager runs your scripts.
+- npm — `npm i -g select-run`
+- pnpm — `pnpm add -g select-run`
+
+Make sure the package manager your project uses is on your `PATH`. You can install `select-run` with npm and still run scripts with pnpm, or vice versa.
 
 ## Usage
 
@@ -30,7 +33,7 @@ Use arrow keys to navigate up and down the list and `<space>` to select a script
 After you submit a selection, `select-run` uses the first matching rule below.
 
 1. Keep the executable supplied by the launching package manager (`npm_execpath`). For `npm exec` or `pnpm exec` without that path, use the manager identified by the command and user agent together.
-2. Read the local `packageManager` field, for example `"packageManager": "pnpm@12.30.1"`. A pin for an unsupported manager retains the npm default.
+2. Read the local `packageManager` field, for example `"packageManager": "pnpm@12.30.1"`. If the declaration is malformed, continue to the next rule. A valid pin for an unsupported manager retains the npm default.
 3. Honor a single required npm or pnpm entry in `devEngines.packageManager` with `onFail` omitted or set to `error`. Advisory entries and lists of alternatives do not select a manager.
 4. Use pnpm for `pnpm-lock.yaml` and npm for `package-lock.json` or `npm-shrinkwrap.json`. If both families are present, execution stops. Set `packageManager` or launch through the intended manager to resolve the conflict.
 5. Default to npm.
