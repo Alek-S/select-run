@@ -86,7 +86,11 @@ function detectPackageManager() {
 
   const { packageManager, devEngines } = packageJson;
   if (typeof packageManager === 'string') {
-    const pin = /^([\w-]+)@\S+$/.exec(packageManager);
+    // Allow short numeric pins, prereleases and Corepack integrity suffixes.
+    const pin =
+      /^([\w-]+)@\d+(?:\.\d+){0,2}(?:-[\da-z-]+(?:\.[\da-z-]+)*)?(?:\+[\da-z-]+(?:\.[\da-z-]+)*)?$/i.exec(
+        packageManager,
+      );
     if (pin) return pin[1] === 'pnpm' ? 'pnpm' : 'npm';
   }
 

@@ -13,6 +13,32 @@ const exec = {
 
 for (const [label, options, expected] of [
   ['no hints', {}, 'npm'],
+  [
+    'prerelease pin',
+    { manifest: { packageManager: 'pnpm@12.0.0-rc.1+sha224.abc' } },
+    'pnpm',
+  ],
+  [
+    'malformed pnpm pin falls through to npm lock',
+    { manifest: { packageManager: 'pnpm@@' }, files: [npmLock] },
+    'npm',
+  ],
+  [
+    'malformed npm pin falls through to pnpm lock',
+    { manifest: { packageManager: 'npm@#' }, files: [pnpmLock] },
+    'pnpm',
+  ],
+  [
+    'malformed pin falls through to required policy',
+    {
+      manifest: {
+        packageManager: 'npm@#',
+        devEngines: { packageManager: { name: 'pnpm' } },
+      },
+      files: [npmLock],
+    },
+    'pnpm',
+  ],
   ['pnpm lock', { files: [pnpmLock] }, 'pnpm'],
   ['both npm markers', { files: [npmLock, shrinkwrap] }, 'npm'],
   ['pin over locks', { manifest: pnpm, files: [npmLock, pnpmLock] }, 'pnpm'],
@@ -106,9 +132,18 @@ for (const [onFail, expected] of [
   );
 }
 
-for (const lock of [npmLock, shrinkwrap]) {
-  test(`rejects ${lock} with ${pnpmLock} before execution`, async () => {
-    const cli = loadCli([], { files: [lock, pnpmLock] });
+for (const [lock, packageManager] of [
+  [npmLock],
+  [shrinkwrap],
+  [npmLock, 'pnpm@@'],
+  [npmLock, 'pnpm@12.0.0@npm'],
+  [shrinkwrap, 'npm@#'],
+]) {
+  test(`rejects ${lock} with ${pnpmLock} and ${packageManager ?? 'no pin'}`, async () => {
+    const cli = loadCli([], {
+      manifest: { packageManager },
+      files: [lock, pnpmLock],
+    });
     cli.answer.resolve({ selectedScripts: ['build'] });
     assert.equal(await cli.done, 1);
     assert.equal(cli.runs.length, 0);
