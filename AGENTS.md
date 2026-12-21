@@ -30,6 +30,11 @@
 **Fixes**
 * Bump ansi-regex from `3.0.0` to `3.0.1` [#13]
 
+## Package managers
+
+- Use npm for repository dependencies and development commands. Maintain `package-lock.json`.
+- Preserve script execution behavior across npm and pnpm. Run pnpm commands in temporary fixture projects to avoid changing the repository’s npm-installed dependencies.
+
 ## Linting and formatting
 
 - During development, run `npm run lint` to check JavaScript with ESLint and `npm run format:check` to check formatting with Prettier.
@@ -52,7 +57,8 @@
 ### Integration tests
 
 - Place tests in `test/integration/`. Create temporary projects with `createProject()` from `test-support/project.cjs`.
-- Use `runCli()` from `test-support/cli.cjs` for scripted prompt responses and real npm execution. For keyboard behavior, follow `test/integration/picker.test.js` and drive the real prompt through stdin.
+- Use `runCli()` from `test-support/cli.cjs` for scripted prompt responses and real npm and pnpm execution. For keyboard behavior, follow `test/integration/picker.test.js` and drive the real prompt through stdin.
+- Use `managers` and `assertRunners()` from `test-support/managers.cjs` to verify which executable runs each script. Cover both direct and package-manager launches when testing detection.
 - Verify exit codes, stdout, stderr, execution order and failure behavior.
 - Keep fixtures and commands portable across Linux, macOS and Windows.
 
@@ -61,5 +67,6 @@
 - Run `npm run test:unit` or `npm run test:integration` for focused feedback during development.
 - Run `npm run check` before completing implementation work. It checks formatting, runs ESLint and then runs both test suites.
 - For application behavior changes, also run `npm run test:coverage`.
+- When changing detection or execution, verify both npm and pnpm. Report any pnpm tests skipped locally because pnpm is unavailable. CI must run both managers.
 - When changing prompts, manually verify filtering, selection and submission in a real terminal, including narrowing the list after moving the cursor.
 - Fix failures introduced by your changes before considering the work complete.
