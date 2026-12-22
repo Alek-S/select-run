@@ -7,6 +7,7 @@ const { loadCli } = require('../../test-support/unit-cli.cjs');
 const file = resolve('sample project', 'package.json');
 
 function assertNoActivity(cli) {
+  assert.deepEqual(cli.registeredPrompts, []);
   assert.equal(cli.question, undefined);
   assert.deepEqual(cli.lookups, []);
   assert.deepEqual(cli.runs, []);

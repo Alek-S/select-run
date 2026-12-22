@@ -21,6 +21,7 @@ function loadCli(
   const done = Promise.withResolvers();
   const runs = [];
   const lookups = [];
+  const registeredPrompts = [];
   const logs = [];
   const errors = [];
   const stdout = {};
@@ -43,7 +44,9 @@ function loadCli(
     fuzzy: require('fuzzy'),
     path,
     inquirer: {
-      registerPrompt() {},
+      registerPrompt(name) {
+        registeredPrompts.push(name);
+      },
       prompt(options) {
         question = options;
         return answer.promise;
@@ -78,6 +81,7 @@ function loadCli(
   );
 
   return {
+    registeredPrompts,
     question,
     answer,
     done: done.promise,
