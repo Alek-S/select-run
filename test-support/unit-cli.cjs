@@ -1,3 +1,4 @@
+const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -20,6 +21,7 @@ function loadCli(
   // cli.js doesn't return its promise. Wait for a successful run or an exit.
   const done = Promise.withResolvers();
   const runs = [];
+  const reads = [];
   const lookups = [];
   const registeredPrompts = [];
   const logs = [];
@@ -30,7 +32,8 @@ function loadCli(
 
   const modules = {
     'node:fs': {
-      readFileSync() {
+      readFileSync(file, encoding) {
+        reads.push([file, encoding]);
         if (readError) throw readError;
         return JSON.stringify({ scripts, ...manifest });
       },
@@ -79,6 +82,9 @@ function loadCli(
     },
     { filename },
   );
+
+  // Assert outside the VM so the CLI's read error handler cannot catch failures.
+  assert.deepEqual(reads, [[path.join(cwd, 'package.json'), 'utf8']]);
 
   return {
     registeredPrompts,
