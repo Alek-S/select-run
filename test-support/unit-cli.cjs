@@ -1,3 +1,4 @@
+const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -8,7 +9,7 @@ const source = readFileSync(filename, 'utf8');
 // The CLI starts on load. Give each test its own process and in-memory project.
 function loadCli(
   args = [],
-  { runnerError, env = {}, manifest = {}, files = [] } = {},
+  { runnerError, readError = null, env = {}, manifest = {}, files = [] } = {},
 ) {
   const cwd = path.resolve('sample project');
   const scripts = {
@@ -20,7 +21,9 @@ function loadCli(
   // cli.js doesn't return its promise. Wait for a successful run or an exit.
   const done = Promise.withResolvers();
   const runs = [];
+  const reads = [];
   const lookups = [];
+  const registeredPrompts = [];
   const logs = [];
   const errors = [];
   const stdout = {};
@@ -28,8 +31,12 @@ function loadCli(
   let question;
 
   const modules = {
-    [path.join(cwd, 'package.json')]: { scripts, ...manifest },
     'node:fs': {
+      readFileSync(file, encoding) {
+        reads.push([file, encoding]);
+        if (readError) throw readError;
+        return JSON.stringify({ scripts, ...manifest });
+      },
       statSync(file) {
         lookups.push(file);
         if (files.includes(path.relative(cwd, file)))
@@ -40,7 +47,9 @@ function loadCli(
     fuzzy: require('fuzzy'),
     path,
     inquirer: {
-      registerPrompt() {},
+      registerPrompt(name) {
+        registeredPrompts.push(name);
+      },
       prompt(options) {
         question = options;
         return answer.promise;
@@ -74,7 +83,11 @@ function loadCli(
     { filename },
   );
 
+  // Assert outside the VM so the CLI's read error handler cannot catch failures.
+  assert.deepEqual(reads, [[path.join(cwd, 'package.json'), 'utf8']]);
+
   return {
+    registeredPrompts,
     question,
     answer,
     done: done.promise,

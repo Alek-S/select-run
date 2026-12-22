@@ -3,7 +3,8 @@ const { test } = require('node:test');
 const { loadCli } = require('../../test-support/unit-cli.cjs');
 
 test('the searchable checkbox lists all script names in manifest order', async () => {
-  const { question } = loadCli();
+  const { question, registeredPrompts } = loadCli();
+  assert.deepEqual(registeredPrompts, ['checkbox-plus']);
   assert.equal(question.type, 'checkbox-plus');
   assert.equal(question.name, 'selectedScripts');
   assert.equal(question.searchable, true);
