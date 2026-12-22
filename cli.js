@@ -6,37 +6,43 @@
  */
 'use strict';
 
-const { statSync } = require('node:fs');
+const { readFileSync, statSync } = require('node:fs');
 const chalk = require('chalk');
 const fuzzy = require('fuzzy');
 const path = require('path');
 const inquirer = require('inquirer');
 const npmRunAll = require('npm-run-all');
-let args;
-
+const args = process.argv[2];
 const packageJsonPath = path.join(process.cwd(), 'package.json');
-
-if (process.argv.length > 2) {
-  args = process.argv.slice(2)[0];
-  console.log(chalk.yellow('Pre-filtered on:'), args);
-}
-
 let packageJson;
-try {
-  packageJson = require(packageJsonPath);
-} catch {
-  // no package.json found
-  errorMsg('package.json could not be read, you in the right directory?');
+
+start();
+
+function start() {
+  let contents;
+  try {
+    contents = readFileSync(packageJsonPath, 'utf8');
+  } catch (err) {
+    if (err.code === 'ENOENT')
+      return errorMsg(`File not found: ${packageJsonPath}`);
+    return errorMsg(`Cannot read ${packageJsonPath} (${err.code})`);
+  }
+
+  try {
+    packageJson = JSON.parse(contents.replace(/^\uFEFF/, ''));
+  } catch {
+    return errorMsg(`Invalid JSON in ${packageJsonPath}`);
+  }
+
+  if (args !== undefined) console.log(chalk.yellow('Pre-filtered on:'), args);
+  console.log(chalk.gray(`path: ${packageJsonPath}\n`));
+
+  inquirer.registerPrompt(
+    'checkbox-plus',
+    require('inquirer-checkbox-plus-prompt'),
+  );
+  userInterview();
 }
-
-console.log(chalk.gray(`path: ${packageJsonPath}\n`));
-
-/* add checkbox-plus to inquirer prompt type */
-inquirer.registerPrompt(
-  'checkbox-plus',
-  require('inquirer-checkbox-plus-prompt'),
-);
-userInterview();
 
 /**
  * @function userInterview

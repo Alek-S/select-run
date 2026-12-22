@@ -8,7 +8,7 @@ const source = readFileSync(filename, 'utf8');
 // The CLI starts on load. Give each test its own process and in-memory project.
 function loadCli(
   args = [],
-  { runnerError, env = {}, manifest = {}, files = [] } = {},
+  { runnerError, readError = null, env = {}, manifest = {}, files = [] } = {},
 ) {
   const cwd = path.resolve('sample project');
   const scripts = {
@@ -28,8 +28,11 @@ function loadCli(
   let question;
 
   const modules = {
-    [path.join(cwd, 'package.json')]: { scripts, ...manifest },
     'node:fs': {
+      readFileSync() {
+        if (readError) throw readError;
+        return JSON.stringify({ scripts, ...manifest });
+      },
       statSync(file) {
         lookups.push(file);
         if (files.includes(path.relative(cwd, file)))

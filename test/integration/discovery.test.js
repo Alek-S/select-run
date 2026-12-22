@@ -9,17 +9,37 @@ const {
   writeProject,
 } = require('../../test-support/project.cjs');
 
-for (const state of ['missing', 'malformed']) {
-  test(`reports a ${state} package.json before prompting`, (t) => {
+for (const [state, reason, sibling] of [
+  ['missing', 'File not found:'],
+  ['malformed', 'Invalid JSON in'],
+  ['missing beside package.json.js', 'File not found:', true],
+]) {
+  test(`reports package.json as ${state} before prompting`, (t) => {
     const cwd = createProject(t);
-    if (state === 'malformed') writeFileSync(join(cwd, 'package.json'), '{');
+    const file = join(cwd, 'package.json');
+    if (state === 'malformed') writeFileSync(file, '{');
+    if (sibling) writeFileSync(`${file}.js`, 'module.exports = {};');
 
     const { status, stderr, stdout } = runCli(cwd);
     assert.equal(status, 1, stderr);
-    assert.match(stderr, /package\.json could not be read/);
-    assert.doesNotMatch(stdout, /Select scripts/);
+    assert.equal(stderr.trim(), `Error! ${reason} ${file}`);
+    assert.equal(stdout, '');
   });
 }
+
+test('reads a UTF-8 manifest with a leading BOM', (t) => {
+  const cwd = createProject(t);
+  writeFileSync(
+    join(cwd, 'package.json'),
+    '\uFEFF{"scripts":{"build":"node -v"}}',
+  );
+  const { status, stderr } = runCli(cwd, { selectedScripts: [] });
+  assert.equal(status, 0, stderr);
+  assert.deepEqual(
+    JSON.parse(readFileSync(join(cwd, 'choices.json'), 'utf8')),
+    ['build'],
+  );
+});
 
 test('discovers only the scripts in each working directory', (t) => {
   for (const scripts of [
