@@ -28,6 +28,8 @@ Once installed globally, run `select-run` from same directory that `package.json
 
 Use arrow keys to navigate up and down the list and `<space>` to select a script. Likewise start typing anytime to filter list down in a real-time search. When all desired script have been selected, press `<return>` to submit selections and begin running the scripts.
 
+If `scripts` is missing or empty, `select-run` prints a message and exits successfully. If `package.json` is missing, unreadable or invalid, it exits with status 1 before opening the picker. The `scripts` field must be an object and every command must be a non-blank string. A single invalid command blocks all scripts because the package manager may run it as a pre- or post-script hook.
+
 ### Choosing a package manager
 
 After you submit a selection, `select-run` uses the first matching rule below.

@@ -18,6 +18,10 @@ let packageJson;
 
 start();
 
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
 function start() {
   let contents;
   try {
@@ -34,6 +38,28 @@ function start() {
     return errorMsg(`Invalid JSON in ${packageJsonPath}`);
   }
 
+  if (!isObject(packageJson))
+    return errorMsg(`Expected a JSON object in ${packageJsonPath}`);
+
+  const { scripts = {} } = packageJson;
+  if (!isObject(scripts))
+    return errorMsg(`Expected "scripts" to be an object in ${packageJsonPath}`);
+
+  const names = Object.keys(scripts);
+  if (!names.length) {
+    console.log(`No scripts found in ${packageJsonPath}`);
+    return process.exit(0);
+  }
+
+  for (const name of names) {
+    const command = scripts[name];
+    if (typeof command !== 'string' || !command.trim()) {
+      return errorMsg(
+        `Expected script ${JSON.stringify(name)} to be a non-blank string in ${packageJsonPath}`,
+      );
+    }
+  }
+
   if (args !== undefined) console.log(chalk.yellow('Pre-filtered on:'), args);
   console.log(chalk.gray(`path: ${packageJsonPath}\n`));
 
@@ -41,14 +67,14 @@ function start() {
     'checkbox-plus',
     require('inquirer-checkbox-plus-prompt'),
   );
-  userInterview();
+  userInterview(names);
 }
 
 /**
  * @function userInterview
  * start the user interview with checkbox multi-select
  */
-function userInterview() {
+function userInterview(names) {
   const interviewMessage =
     `Select scripts -- (Press ${chalk.cyan('<space>')} to select,` +
     ` ${chalk.cyan('<return>')} to complete)` +
@@ -66,15 +92,12 @@ function userInterview() {
       source: (_answersSoFar, input) => {
         input = input || (args ? args : '');
         return new Promise((resolve) => {
-          const fuzzyResult = fuzzy.filter(
-            input,
-            Object.keys(packageJson.scripts),
-          );
+          const fuzzyResult = fuzzy.filter(input, names);
           const data = fuzzyResult.map((element) => element.original);
           resolve(data);
         });
       },
-      choices: Object.keys(packageJson.scripts),
+      choices: names,
     })
     .then(runSelected)
     .catch((err) => errorMsg(`inquirer interview failed, \n${err}`));
