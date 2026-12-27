@@ -23,6 +23,22 @@ function isObject(value) {
 }
 
 function start() {
+  switch (args) {
+    case '-h':
+    case '-help':
+    case '--help':
+      return console.log(
+        'Usage: select-run [filter]\n\n' +
+          'Interactively select and run package.json scripts with npm or pnpm.\n\n' +
+          '  [filter]           Pre-filter the script picker\n' +
+          '  -h, -help, --help  Show this help\n' +
+          '  -v, --version      Show the installed version',
+      );
+    case '-v':
+    case '--version':
+      return console.log(require('./package.json').version);
+  }
+
   let contents;
   try {
     contents = readFileSync(packageJsonPath, 'utf8');
