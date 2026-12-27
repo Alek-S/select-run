@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const { existsSync, readFileSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { test } = require('node:test');
+const { stripVTControlCharacters } = require('node:util');
 const { runCli } = require('../../test-support/cli.cjs');
 const {
   createProject,
@@ -9,17 +10,40 @@ const {
   writeProject,
 } = require('../../test-support/project.cjs');
 
-for (const state of ['missing', 'malformed']) {
-  test(`reports a ${state} package.json before prompting`, (t) => {
+for (const [state, reason, sibling] of [
+  ['missing', 'File not found:'],
+  ['malformed', 'Invalid JSON in'],
+  ['missing beside package.json.js', 'File not found:', true],
+]) {
+  test(`reports package.json as ${state} before prompting`, (t) => {
     const cwd = createProject(t);
-    if (state === 'malformed') writeFileSync(join(cwd, 'package.json'), '{');
+    const file = join(cwd, 'package.json');
+    if (state === 'malformed') writeFileSync(file, '{');
+    if (sibling) writeFileSync(`${file}.js`, 'module.exports = {};');
 
     const { status, stderr, stdout } = runCli(cwd);
     assert.equal(status, 1, stderr);
-    assert.match(stderr, /package\.json could not be read/);
-    assert.doesNotMatch(stdout, /Select scripts/);
+    assert.equal(
+      stripVTControlCharacters(stderr).trim(),
+      `Error! ${reason} ${file}`,
+    );
+    assert.equal(stdout, '');
   });
 }
+
+test('accepts a padded command in a manifest with a leading UTF-8 BOM', (t) => {
+  const cwd = createProject(t);
+  writeFileSync(
+    join(cwd, 'package.json'),
+    '\uFEFF{"scripts":{"build":"  node -v  "}}',
+  );
+  const { status, stderr } = runCli(cwd, { selectedScripts: [] });
+  assert.equal(status, 0, stderr);
+  assert.deepEqual(
+    JSON.parse(readFileSync(join(cwd, 'choices.json'), 'utf8')),
+    ['build'],
+  );
+});
 
 test('discovers only the scripts in each working directory', (t) => {
   for (const scripts of [
@@ -44,27 +68,70 @@ test('reports a rejected prompt without starting scripts', (t) => {
   assert.equal(existsSync(join(cwd, 'tasks.log')), false);
 });
 
-test('a missing scripts field fails before prompting', (t) => {
-  const cwd = createProject(t);
-  writeFileSync(join(cwd, 'package.json'), '{}');
+for (const [state, manifest] of [
+  ['missing', '{}'],
+  ['empty', '{"scripts":{}}'],
+]) {
+  test(`exits successfully before prompting when scripts is ${state}`, (t) => {
+    const cwd = createProject(t);
+    const file = join(cwd, 'package.json');
+    writeFileSync(file, manifest);
+    const { status, stderr, stdout } = runCli(cwd, { selectedScripts: [] });
+    assert.equal(status, 0, stderr);
+    assert.equal(stderr, '');
+    assert.equal(stdout.trim(), `No scripts found in ${file}`);
+    assert.equal(existsSync(join(cwd, 'choices.json')), false);
+    assert.equal(existsSync(join(cwd, 'tasks.log')), false);
+  });
+}
 
-  const { status, stderr } = runCli(cwd, { selectedScripts: [] });
+for (const root of ['null', '[]', '42', '"text"', 'false']) {
+  test(`rejects a manifest containing only ${root}`, (t) => {
+    const cwd = createProject(t);
+    const file = join(cwd, 'package.json');
+    writeFileSync(file, root);
+    const { status, stderr, stdout } = runCli(cwd);
+    assert.equal(status, 1);
+    assert.equal(
+      stripVTControlCharacters(stderr).trim(),
+      `Error! Expected a JSON object in ${file}`,
+    );
+    assert.equal(stdout, '');
+  });
+}
+
+test('distinguishes null scripts from a missing field', (t) => {
+  const cwd = createProject(t);
+  const file = join(cwd, 'package.json');
+  writeFileSync(file, '{"scripts":null}');
+  const { status, stderr, stdout } = runCli(cwd, { selectedScripts: [] });
   assert.equal(status, 1);
-  assert.ok(stderr.trim());
+  assert.equal(
+    stripVTControlCharacters(stderr).trim(),
+    `Error! Expected "scripts" to be an object in ${file}`,
+  );
+  assert.equal(stdout, '');
   assert.equal(existsSync(join(cwd, 'choices.json')), false);
 });
 
-test('an empty scripts object offers no choices', (t) => {
-  const cwd = createProject(t, {});
-  const { status, stderr, stdout } = runCli(cwd, { selectedScripts: [] });
-  assert.equal(status, 0, stderr);
-  assert.deepEqual(
-    JSON.parse(readFileSync(join(cwd, 'choices.json'), 'utf8')),
-    [],
-  );
-  assert.match(stdout, /nothing selected/);
-  assert.equal(existsSync(join(cwd, 'tasks.log')), false);
-});
+for (const [name, command] of [
+  ['preok', 42],
+  ['postok', null],
+  ['blank', '   '],
+]) {
+  test(`rejects invalid ${name} before running a valid selection`, (t) => {
+    const cwd = createProject(t, { ok: 'node record.cjs', [name]: command });
+    const { status, stderr, stdout } = runCli(cwd, { selectedScripts: ['ok'] });
+    assert.equal(status, 1);
+    assert.equal(
+      stripVTControlCharacters(stderr).trim(),
+      `Error! Expected script "${name}" to be a non-blank string in ${join(cwd, 'package.json')}`,
+    );
+    assert.equal(stdout, '');
+    assert.equal(existsSync(join(cwd, 'choices.json')), false);
+    assert.equal(existsSync(join(cwd, 'tasks.log')), false);
+  });
+}
 
 test('workspace members only offer local scripts', (t) => {
   const cwd = join(createWorkspace(t), 'packages', 'member');
