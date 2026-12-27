@@ -9,7 +9,14 @@ const source = readFileSync(filename, 'utf8');
 // The CLI starts on load. Give each test its own process and in-memory project.
 function loadCli(
   args = [],
-  { runnerError, readError = null, env = {}, manifest = {}, files = [] } = {},
+  {
+    runnerError,
+    readError = null,
+    env = {},
+    manifest = {},
+    files = [],
+    readsManifest = true,
+  } = {},
 ) {
   const cwd = path.resolve('sample project');
   const scripts = {
@@ -56,6 +63,7 @@ function loadCli(
       },
     },
     'inquirer-checkbox-plus-prompt': {},
+    './package.json': require('../package.json'),
     'npm-run-all': async (names, options) => {
       runs.push({ names, options });
       if (runnerError) throw runnerError;
@@ -84,7 +92,10 @@ function loadCli(
   );
 
   // Assert outside the VM so the CLI's read error handler cannot catch failures.
-  assert.deepEqual(reads, [[path.join(cwd, 'package.json'), 'utf8']]);
+  assert.deepEqual(
+    reads,
+    readsManifest ? [[path.join(cwd, 'package.json'), 'utf8']] : [],
+  );
 
   return {
     registeredPrompts,

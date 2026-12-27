@@ -26,6 +26,10 @@ Make sure the package manager your project uses is on your `PATH`. You can insta
 
 Once installed globally, run `select-run` from same directory that `package.json` is located.
 
+Run `select-run [filter]` to pre-filter the script picker. For help, run
+`select-run --help` (also `-h` or `-help`). To show the installed version,
+run `select-run --version` (also `-v`). Both options work from any directory.
+
 Use arrow keys to navigate up and down the list and `<space>` to select a script. Likewise start typing anytime to filter list down in a real-time search. When all desired script have been selected, press `<return>` to submit selections and begin running the scripts.
 
 If `scripts` is missing or empty, `select-run` prints a message and exits successfully. If `package.json` is missing, unreadable or invalid, it exits with status 1 before opening the picker. The `scripts` field must be an object and every command must be a non-blank string. A single invalid command blocks all scripts because the package manager may run it as a pre- or post-script hook.
