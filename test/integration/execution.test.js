@@ -46,6 +46,25 @@ for (const { name, manifest, options } of managers) {
       assert.deepEqual(events, ['start build', 'end build']);
     });
 
+    test('runs a valid script alongside blank commands', (t) => {
+      const cwd = createProject(
+        t,
+        { empty: '', build: 'node record.cjs', spaces: '   ' },
+        manifest,
+      );
+      const { status, stdout, stderr } = runCli(cwd, {
+        selectedScripts: ['build'],
+      });
+      assert.equal(status, 0, stderr);
+      assert.match(stdout, /stdout:build/);
+      assert.match(stderr, /stderr:build/);
+      assert.equal(
+        readFileSync(join(cwd, 'tasks.log'), 'utf8'),
+        'start build\nend build\n',
+      );
+      assertRunners(cwd, name, ['build']);
+    });
+
     test('runs only selected tasks sequentially in selection order', (t) => {
       const { status, stderr, events } = runSelection(t, ['lint', 'build']);
       assert.equal(status, 0, stderr);

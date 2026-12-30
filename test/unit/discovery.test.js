@@ -43,29 +43,45 @@ for (const scripts of [null, [], 'bad', 42, false]) {
   });
 }
 
-for (const command of [
-  42,
-  null,
-  { value: 'private' },
-  [],
-  false,
-  '',
-  ' \t\n',
-]) {
+for (const command of [42, null, { value: 'private' }, [], false]) {
   test(`rejects the first invalid command ${JSON.stringify(command)}`, async () => {
-    const scripts = { ok: 'node -v', 'bad\nname': command, later: null };
+    const scripts = {
+      ok: 'node -v',
+      blank: '',
+      'bad\nname': command,
+      later: null,
+    };
     const cli = loadCli(['ok'], { manifest: { scripts } });
     assert.equal(await cli.done, 1);
     assert.deepEqual(cli.errors.map(stripVTControlCharacters), [
-      `Error! Expected script "bad\\nname" to be a non-blank string in ${file}`,
+      `Error! Expected script "bad\\nname" to be a string in ${file}`,
     ]);
     assertNoActivity(cli);
   });
 }
 
+for (const command of ['', ' \t\n']) {
+  test(`keeps ${JSON.stringify(command)} selectable alongside a valid script`, async () => {
+    const scripts = { build: 'node -v', placeholder: command };
+    const cli = loadCli(['placeholder'], { manifest: { scripts } });
+    assert.deepEqual(cli.errors, []);
+    assert.deepEqual([...cli.question.choices], ['build', 'placeholder']);
+    assert.deepEqual([...cli.question.default], ['placeholder']);
+    assert.deepEqual(await cli.question.source({}, null), ['placeholder']);
+    assert.deepEqual(await cli.question.source({}, 'bld'), ['build']);
+    assert.deepEqual(await cli.question.source({}, 'plh'), ['placeholder']);
+    cli.answer.resolve({ selectedScripts: ['placeholder'] });
+    assert.equal(await cli.done, 'ran');
+    assert.deepEqual(cli.runs[0].names, ['placeholder']);
+  });
+}
+
 test('a blank command is not an empty scripts object', async () => {
   const cli = loadCli([], { manifest: { scripts: { build: '' } } });
-  assert.equal(await cli.done, 1);
-  assert.match(cli.errors[0], /script "build"/);
-  assertNoActivity(cli);
+  assert.deepEqual(cli.errors, []);
+  assert.deepEqual([...cli.question.choices], ['build']);
+  cli.answer.resolve({ selectedScripts: [] });
+  assert.equal(await cli.done, 0);
+  assert.deepEqual(cli.lookups, []);
+  assert.deepEqual(cli.runs, []);
 });
