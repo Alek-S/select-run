@@ -52,10 +52,9 @@ function start() {
   }
 
   for (const name of names) {
-    const command = scripts[name];
-    if (typeof command !== 'string' || !command.trim()) {
+    if (typeof scripts[name] !== 'string') {
       return errorMsg(
-        `Expected script ${JSON.stringify(name)} to be a non-blank string in ${packageJsonPath}`,
+        `Expected script ${JSON.stringify(name)} to be a string in ${packageJsonPath}`,
       );
     }
   }

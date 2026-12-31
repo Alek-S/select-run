@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { spawn } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const { once } = require('node:events');
 const { existsSync, readFileSync } = require('node:fs');
 const { join } = require('node:path');
@@ -8,6 +8,35 @@ const { stripVTControlCharacters } = require('node:util');
 const { cliEnv } = require('../../test-support/cli.cjs');
 const { createProject } = require('../../test-support/project.cjs');
 const { managers, assertRunners } = require('../../test-support/managers.cjs');
+
+for (const command of ['', '   ']) {
+  test(`preselects a script with command ${JSON.stringify(command)} and lets Space clear it`, (t) => {
+    const cwd = createProject(t, {
+      build: 'node record.cjs',
+      placeholder: command,
+    });
+    const result = spawnSync(
+      process.execPath,
+      [require.resolve('../../cli.js'), 'placeholder'],
+      {
+        cwd,
+        env: cliEnv(),
+        input: ' \r',
+        encoding: 'utf8',
+        timeout: 10000,
+        killSignal: 'SIGKILL',
+      },
+    );
+    if (result.error) throw result.error;
+    const output = stripVTControlCharacters(result.stdout);
+    assert.equal(result.status, 0, result.stderr || output);
+    // The picker uses ASCII radio buttons on Windows.
+    assert.match(output, /(?:◉|\(\*\)) placeholder.*(?:◯|\( \)) placeholder/s);
+    assert.match(output, /nothing selected/);
+    assert.doesNotMatch(output, /running selected scripts/);
+    assert.equal(existsSync(join(cwd, 'tasks.log')), false);
+  });
+}
 
 for (const { name, manifest, options } of managers) {
   test(

@@ -114,10 +114,25 @@ test('distinguishes null scripts from a missing field', (t) => {
   assert.equal(existsSync(join(cwd, 'choices.json')), false);
 });
 
+for (const scripts of [
+  { blank: '' },
+  { ok: 'node record.cjs', blank: '   ' },
+]) {
+  test(`offers ${Object.keys(scripts).join(' and ')} in the picker`, (t) => {
+    const cwd = createProject(t, scripts);
+    const { status, stdout, stderr } = runCli(cwd, { selectedScripts: [] });
+    assert.equal(status, 0, stderr);
+    assert.equal(stderr, '');
+    assert.match(stdout, /nothing selected/);
+    const choices = JSON.parse(readFileSync(join(cwd, 'choices.json'), 'utf8'));
+    assert.deepEqual(choices, Object.keys(scripts));
+    assert.equal(existsSync(join(cwd, 'tasks.log')), false);
+  });
+}
+
 for (const [name, command] of [
   ['preok', 42],
   ['postok', null],
-  ['blank', '   '],
 ]) {
   test(`rejects invalid ${name} before running a valid selection`, (t) => {
     const cwd = createProject(t, { ok: 'node record.cjs', [name]: command });
@@ -125,7 +140,7 @@ for (const [name, command] of [
     assert.equal(status, 1);
     assert.equal(
       stripVTControlCharacters(stderr).trim(),
-      `Error! Expected script "${name}" to be a non-blank string in ${join(cwd, 'package.json')}`,
+      `Error! Expected script "${name}" to be a string in ${join(cwd, 'package.json')}`,
     );
     assert.equal(stdout, '');
     assert.equal(existsSync(join(cwd, 'choices.json')), false);
