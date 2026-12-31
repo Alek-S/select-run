@@ -7,7 +7,7 @@
     "cli.js"
   ],
   "bin": {
-    "select-run": "./cli.js"
+    "select-run": "cli.js"
   },
   "scripts": {
     "test": "npm run test:unit && npm run test:integration",
